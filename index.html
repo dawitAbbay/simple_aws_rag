@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple RAG Demo - Upload & Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9f9ff;
+        }
+
+        .upload-area:hover {
+            background: #f0f0ff;
+            border-color: #5568d3;
+        }
+
+        .upload-area.dragover {
+            background: #e8e8ff;
+            border-color: #4455cc;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 14px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-name {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .upload-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .upload-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .upload-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chat-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: transform 0.2s;
+        }
+
+        .chat-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .chat-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .response.show {
+            display: block;
+        }
+
+        .response h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .response p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 10px;
+            color: #666;
+        }
+
+        .success-message,
+        .error-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message.show,
+        .error-message.show {
+            display: block;
+        }
+
+        .documents-list {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .documents-list h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .document-item {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .document-name {
+            color: #666;
+        }
+
+        .document-status {
+            color: #28a745;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🤖 Simple RAG Demo</h1>
+        <p class="subtitle">Upload documents and ask questions about them</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('upload')">📤 Upload Documents</button>
+            <button class="tab" onclick="switchTab('chat')">💬 Chat with Documents</button>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="upload-tab" class="tab-content active">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <p class="upload-text">Click to upload or drag and drop</p>
+                <p class="upload-hint">Supported: .txt, .md, .pdf files (max 5MB)</p>
+                <input type="file" id="fileInput" accept=".txt,.md,.pdf" />
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+            </div>
+
+            <button class="upload-button" id="uploadButton" disabled onclick="uploadDocument()">
+                Upload Document
+            </button>
+
+            <div class="loading" id="uploadLoading">
+                <div class="spinner"></div>
+                <p class="loading-text">Processing document...</p>
+            </div>
+
+            <div class="success-message" id="uploadSuccess">
+                ✅ Document uploaded and processed successfully!
+            </div>
+
+            <div class="error-message" id="uploadError">
+                ❌ <span id="errorText">Upload failed. Please try again.</span>
+            </div>
+
+            <div class="documents-list" id="documentsList" style="display: none;">
+                <h4>📚 Uploaded Documents</h4>
+                <div id="documentsContainer"></div>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chat-tab" class="tab-content">
+            <textarea id="query" placeholder="Ask me anything about your uploaded documents..."></textarea>
+
+            <button class="chat-button" id="chatButton" onclick="submitQuery()">
+                Ask Question
+            </button>
+
+            <div class="loading" id="chatLoading">
+                <div class="spinner"></div>
+                <p class="loading-text">Thinking...</p>
+            </div>
+
+            <div class="response" id="response">
+                <h3>Answer:</h3>
+                <p id="answer"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Replace with your actual API endpoints
+        const API_BASE = 'YOUR_API_GATEWAY_URL'; // e.g., https://xxx.execute-api.region.amazonaws.com/dev
+        const UPLOAD_ENDPOINT = API_BASE + '/upload';
+        const CHAT_ENDPOINT = API_BASE + '/chat';
+
+        let selectedFile = null;
+        const uploadedDocuments = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+
+            if (tabName === 'upload') {
+                tabs[0].classList.add('active');
+                document.getElementById('upload-tab').classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('chat-tab').classList.add('active');
+            }
+        }
+
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const uploadButton = document.getElementById('uploadButton');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                selectFile(file);
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            const file = e.dataTransfer.files[0];
+            if (file && isValidFile(file)) {
+                selectFile(file);
+            }
+        });
+
+        function isValidFile(file) {
+            const validTypes = ['.txt', '.md', '.pdf'];
+            const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (!validTypes.includes(fileExtension)) {
+                alert('Please upload a .txt, .md, or .pdf file');
+                return false;
+            }
+
+            if (file.size > maxSize) {
+                alert('File size must be less than 5MB');
+                return false;
+            }
+
+            return true;
+        }
+
+        function selectFile(file) {
+            if (!isValidFile(file)) return;
+
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+            uploadButton.disabled = false;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        async function uploadDocument() {
+            if (!selectedFile) return;
+
+            const uploadLoading = document.getElementById('uploadLoading');
+            const uploadSuccess = document.getElementById('uploadSuccess');
+            const uploadError = document.getElementById('uploadError');
+            const errorText = document.getElementById('errorText');
+
+            // Reset messages
+            uploadSuccess.classList.remove('show');
+            uploadError.classList.remove('show');
+
+            // Show loading
+            uploadButton.disabled = true;
+            uploadLoading.classList.add('show');
+
+            try {
+                // Read file content
+                const fileContent = await readFileAsBase64(selectedFile);
+
+                // Send to API
+                const response = await fetch(UPLOAD_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        file_name: selectedFile.name,
+                        file_type: selectedFile.type,
+                        file_content: fileContent
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Success
+                    uploadSuccess.classList.add('show');
+                    addDocumentToList(selectedFile.name, data.document_id);
+
+                    // Reset file selection
+                    selectedFile = null;
+                    fileInput.value = '';
+                    fileInfo.classList.remove('show');
+                    uploadButton.disabled = true;
+                } else {
+                    // Error
+                    errorText.textContent = data.error || 'Upload failed. Please try again.';
+                    uploadError.classList.add('show');
+                }
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                errorText.textContent = 'Network error. Please check your connection and try again.';
+                uploadError.classList.add('show');
+            } finally {
+                uploadLoading.classList.remove('show');
+                uploadButton.disabled = false;
+            }
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addDocumentToList(name, id) {
+            uploadedDocuments.push({ name, id });
+
+            const documentsList = document.getElementById('documentsList');
+            const container = document.getElementById('documentsContainer');
+
+            documentsList.style.display = 'block';
+
+            const item = document.createElement('div');
+            item.className = 'document-item';
+            item.innerHTML = `
+                <span class="document-name">📄 ${name}</span>
+                <span class="document-status">✅ Processed</span>
+            `;
+
+            container.appendChild(item);
+        }
+
+        // Chat functionality
+        async function submitQuery() {
+            const query = document.getElementById('query').value;
+            if (!query.trim()) {
+                alert('Please enter a question');
+                return;
+            }
+
+            if (uploadedDocuments.length === 0) {
+                alert('Please upload at least one document first');
+                switchTab('upload');
+                return;
+            }
+
+            const chatButton = document.getElementById('chatButton');
+            const chatLoading = document.getElementById('chatLoading');
+            const responseDiv = document.getElementById('response');
+            const answerP = document.getElementById('answer');
+
+            // Show loading
+            chatButton.disabled = true;
+            chatLoading.classList.add('show');
+            responseDiv.classList.remove('show');
+
+            try {
+                
+                const response = await fetch(CHAT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: query })
+}); 
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Show response
+                    answerP.textContent = data.response;
+                    responseDiv.classList.add('show');
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to get response'));
+                }
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                alert('Network error. Please check your connection and try again.');
+            } finally {
+                chatLoading.classList.remove('show');
+                chatButton.disabled = false;
+            }
+        }
+
+        // Allow Enter key to submit in chat
+        document.getElementById('query').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitQuery();
+            }
+        });
+        </script>
+        <script src="config.js"></script>
+</body>
+
+</html>
+<!-- Load API endpoints first -->
+  <script src="config.js"></script>
+
+  <!-- Your app logic -->
+  <script>
+    // ===== Chat =====
+    async function submitQuery() {
+      const queryInput = document.getElementById('query');
+      const answerP = document.getElementById('answer');
+      const responseDiv = document.getElementById('response');
+      const chatButton = document.getElementById('chatButton');
+      const chatloading = document.getElementById('chatloading');
+
+      const query = (queryInput?.value || '').trim();
+      if (!query) {
+        alert('Please type a question first.');
+        return;
+      }
+
+      try {
+        chatloading?.classList.add('show');
+        chatButton && (chatButton.disabled = true);
+
+        const res = await fetch(CHAT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          if (answerP) answerP.textContent = data.response || '(no answer)';
+          responseDiv?.classList.add('show');
+        } else {
+          alert('Error: ' + (data.error || 'Failed to get response'));
+        }
+      } catch (err) {
+        console.error('Chat error:', err);
+        alert('Network error. Please check your connection and try again.');
+      } finally {
+        chatloading?.classList.remove('show');
+        chatButton && (chatButton.disabled = false);
+      }
+    }
+
+    // Enter to submit
+    document.getElementById('query')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitQuery();
+      }
+    });
+
+    // ===== Upload =====
+    let selectedFile = null;
+
+    function selectFile(file) {
+      selectedFile = file;
+      console.log('Selected file:', file?.name, file?.type, file?.size);
+
+      const nameEl = document.getElementById('selectedFileName');
+      if (nameEl && file) nameEl.textContent = file.name;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(',')[1] || '');
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function sendUpload(file) {
+      if (!file) {
+        alert('No file selected.');
+        return;
+      }
+      try {
+        const base64 = await fileToBase64(file);
+
+        const payload = {
+          file_name: file.name || 'document.txt',
+          file_type: file.type || 'text/plain',
+          file_content: base64
+        };
+
+        const response = await fetch(UPLOAD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        console.log('Upload response:', data);
+
+        if (!response.ok) {
+          alert('Upload failed: ' + (data.error || 'Unknown error'));
+          return;
+        }
+        alert('Uploaded! doc_id: ' + (data.document_id || '(n/a)'));
+      } catch (err) {
+        console.error('Upload error:', err);
+        alert('Upload error. Check console for details.');
+      }
+    }
+
+    // File input (click “Choose file”)
+    const fileInputEl = document.getElementById('fileInput');
+    if (fileInputEl) {
+      fileInputEl.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) selectFile(f);
+      });
+    }
+
+    // Upload button
+    const uploadBtn = document.getElementById('uploadButton');
+    if (uploadBtn) {
+      uploadBtn.addEventListener('click', () => sendUpload(selectedFile));
+    }
+
+    // Drag & drop area
+    const uploadArea = document.getElementById('uploadArea');
+    if (uploadArea) {
+      uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+      });
+      uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+      });
+      uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) selectFile(f);
+      });
+    }
+  </script>
+<script src="config.js"></script>
+</body>
+</html>
