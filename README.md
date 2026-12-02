@@ -1,8 +1,8 @@
-\# AWS Serverless RAG Application
+﻿# AWS Serverless RAG Application
 
 
 
-\## Project Overview
+## Project Overview
 
 
 
@@ -14,35 +14,35 @@ The project combines Infrastructure as Code, serverless computing, cloud storage
 
 
 
-\## AWS Services and Technologies
+## AWS Services and Technologies
 
 
 
-\- Amazon Bedrock - Generative AI
+- Amazon Bedrock - Generative AI
 
-\- AWS Lambda - Serverless backend processing
+- AWS Lambda - Serverless backend processing
 
-\- Amazon API Gateway - REST API integration
+- Amazon API Gateway - REST API integration
 
-\- Amazon S3 - Document storage
+- Amazon S3 - Document storage
 
-\- Amazon DynamoDB - Vector data storage
+- Amazon DynamoDB - Vector data storage
 
-\- AWS IAM - Roles and permissions
+- AWS IAM - Roles and permissions
 
-\- Amazon CloudWatch - Logging
+- Amazon CloudWatch - Logging
 
-\- Terraform - Infrastructure as Code
+- Terraform - Infrastructure as Code
 
-\- Python 3.11 - Backend development
+- Python 3.11 - Backend development
 
-\- HTML, CSS and JavaScript - Web interface
+- HTML, CSS and JavaScript - Web interface
 
-\- Git and GitHub - Version control
+- Git and GitHub - Version control
 
 
 
-\## Architecture
+## Architecture
 
 
 
@@ -64,23 +64,23 @@ The application is designed around the following workflow:
 
 
 
-\## Project Objectives
+## Project Objectives
 
 
 
-\- Build a serverless cloud architecture.
+- Build a serverless cloud architecture.
 
-\- Explore Retrieval-Augmented Generation.
+- Explore Retrieval-Augmented Generation.
 
-\- Automate infrastructure provisioning using Terraform.
+- Automate infrastructure provisioning using Terraform.
 
-\- Integrate AWS AI and serverless services.
+- Integrate AWS AI and serverless services.
 
-\- Apply cloud security and access management practices.
+- Apply cloud security and access management practices.
 
 
 
-\## Deployment Preparation
+## Deployment Preparation
 
 
 
@@ -88,15 +88,15 @@ Prerequisites:
 
 
 
-\- AWS account
+- AWS account
 
-\- AWS CLI
+- AWS CLI
 
-\- Terraform
+- Terraform
 
-\- Appropriate IAM permissions
+- Appropriate IAM permissions
 
-\- Amazon Bedrock model access
+- Amazon Bedrock model access
 
 
 
@@ -124,7 +124,7 @@ Configure the frontend with your own API Gateway endpoint after deployment.
 
 
 
-\## Security
+## Security
 
 
 
@@ -136,7 +136,7 @@ AWS credentials must never be committed to GitHub.
 
 
 
-\## Project Status
+## Project Status
 
 
 
@@ -148,7 +148,7 @@ Deployment and end-to-end functionality require validation.
 
 
 
-\## Author
+## Author
 
 
 
@@ -157,4 +157,5 @@ Dawit Cherenet
 
 
 Cloud Engineering | AWS | Infrastructure as Code | Generative AI
+
 
